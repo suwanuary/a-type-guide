@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A유형 코딩 완벽 가이드 (237단계) | 글로버투어스</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/pretendard/1.3.9/static/pretendard.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3d155f;
+            --secondary: #f96167;
+            --bg-dark: #0d0d0d;
+            --bg-card: #1a1a1a;
+            --bg-code: #282c34;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --text-muted: #666;
+            --border: #2a2a2a;
+            --gradient-1: linear-gradient(135deg, #3d155f 0%, #f96167 100%);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Pretendard', -apple-system, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.8;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+
+        /* Header */
+        .header {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            background: rgba(13,13,13,0.95); backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+        .header-inner {
+            max-width: 1200px; margin: 0 auto; padding: 0 20px;
+            height: 60px; display: flex; align-items: center; justify-content: space-between;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; color: #fff; text-decoration: none; }
+        .logo-icon {
+            width: 36px; height: 36px; background: var(--gradient-1); border-radius: 8px;
+            display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+        }
+        .logo-text span { color: var(--secondary); }
+        .progress-bar { position: absolute; bottom: 0; left: 0; height: 3px; background: var(--gradient-1); width: 0%; }
+
+        /* Hero */
+        .hero {
+            min-height: 60vh; display: flex; align-items: center; justify-content: center;
+            padding: 100px 20px 60px; text-align: center;
+            background: radial-gradient(ellipse at 30% 30%, rgba(61,21,95,0.4) 0%, transparent 50%),
+                        radial-gradient(ellipse at 70% 70%, rgba(249,97,103,0.3) 0%, transparent 50%);
+        }
+        .hero-content { max-width: 800px; }
+        .hero-badge {
+            display: inline-block; background: rgba(249,97,103,0.15); border: 1px solid rgba(249,97,103,0.3);
+            padding: 8px 20px; border-radius: 50px; font-size: 0.85rem; color: var(--secondary); margin-bottom: 20px;
+        }
+        .hero-title { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 900; margin-bottom: 15px; }
+        .hero-title .highlight { background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero-subtitle { color: var(--text-secondary); font-size: 1.1rem; margin-bottom: 30px; }
+        .hero-stats { display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; }
+        .stat-item { text-align: center; }
+        .stat-number { font-size: 2.5rem; font-weight: 800; background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .stat-label { font-size: 0.85rem; color: var(--text-muted); }
+
+        /* Main */
+        .main { max-width: 900px; margin: 0 auto; padding: 40px 20px; }
+
+        /* Part Header */
+        .part-header {
+            text-align: center; padding: 40px 0; margin: 40px 0;
+            border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+        }
+        .part-badge {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: var(--gradient-1); padding: 12px 24px; border-radius: 50px;
+            font-weight: 700; font-size: 1.1rem;
+        }
+
+        /* Section */
+        .section { margin-bottom: 30px; }
+        .section-header {
+            background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+            padding: 20px; cursor: pointer; transition: all 0.3s;
+        }
+        .section-header:hover { border-color: var(--primary); }
+        .section-header.active { border-color: var(--secondary); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+        .section-title { display: flex; align-items: center; gap: 12px; font-size: 1.1rem; font-weight: 700; }
+        .section-title .emoji { font-size: 1.3rem; }
+        .section-title .step-range { color: var(--secondary); font-size: 0.85rem; margin-left: auto; }
+        .section-content {
+            display: none; background: var(--bg-card); border: 1px solid var(--border); border-top: none;
+            border-radius: 0 0 12px 12px; padding: 20px;
+        }
+        .section-content.active { display: block; }
+
+        /* Steps */
+        .step { margin-bottom: 25px; padding-bottom: 25px; border-bottom: 1px solid var(--border); }
+        .step:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+        .step-num {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 32px; height: 32px; background: var(--gradient-1); border-radius: 8px;
+            font-weight: 700; font-size: 0.85rem; margin-right: 12px;
+        }
+        .step-title { display: inline; font-size: 1rem; font-weight: 700; }
+        .step-desc { margin-top: 10px; color: var(--text-secondary); }
+        .step-desc ul { margin: 10px 0 10px 20px; }
+        .step-desc li { margin: 5px 0; }
+
+        /* Code Block */
+        .code-block {
+            background: var(--bg-code); border-radius: 8px; margin: 15px 0; overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .code-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 8px 15px; background: rgba(0,0,0,0.3); border-bottom: 1px solid var(--border);
+        }
+        .code-lang { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--text-secondary); }
+        .code-lang .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .code-lang .dot.html { background: #e34c26; }
+        .code-lang .dot.css { background: #264de4; }
+        .code-lang .dot.js { background: #f0db4f; }
+        .copy-btn {
+            background: rgba(255,255,255,0.1); border: none; color: var(--text-secondary);
+            padding: 4px 10px; border-radius: 4px; font-size: 0.75rem; cursor: pointer;
+        }
+        .copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+        .code-block pre { padding: 15px; overflow-x: auto; font-size: 0.85rem; line-height: 1.6; }
+        .code-block code { font-family: 'JetBrains Mono', 'Fira Code', monospace; }
+
+        /* Inline elements */
+        code:not(pre code) {
+            background: rgba(61,21,95,0.3); padding: 2px 6px; border-radius: 4px;
+            font-size: 0.9em; color: var(--secondary); font-family: 'JetBrains Mono', monospace;
+        }
+        .highlight-text { color: var(--secondary); font-weight: 600; }
+        .warning {
+            background: rgba(249,97,103,0.1); border-left: 3px solid var(--secondary);
+            padding: 12px 15px; margin: 15px 0; border-radius: 0 8px 8px 0; font-size: 0.9rem;
+        }
+        .tip {
+            background: rgba(61,21,95,0.15); border-left: 3px solid var(--primary);
+            padding: 12px 15px; margin: 15px 0; border-radius: 0 8px 8px 0; font-size: 0.9rem;
+        }
+
+        /* Checklist */
+        .checklist { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 25px; margin: 40px 0; }
+        .checklist h3 { font-size: 1.2rem; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        .checklist-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+        .checklist-item:last-child { border-bottom: none; }
+        .checkbox {
+            width: 22px; height: 22px; border: 2px solid var(--border); border-radius: 6px;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s;
+        }
+        .checkbox.checked { background: var(--gradient-1); border-color: transparent; }
+        .checkbox.checked::after { content: '✓'; color: #fff; font-size: 0.8rem; }
+        .checklist-text { flex: 1; }
+        .checklist-text.checked { text-decoration: line-through; color: var(--text-muted); }
+
+        /* Footer */
+        .footer { text-align: center; padding: 60px 20px; border-top: 1px solid var(--border); margin-top: 60px; }
+        .footer-emoji { font-size: 3rem; margin-bottom: 15px; }
+        .footer-title { font-size: 1.5rem; margin-bottom: 10px; }
+        .footer-text { color: var(--text-secondary); }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .section { animation: fadeIn 0.5s ease; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-stats { gap: 20px; }
+            .stat-number { font-size: 2rem; }
+            .section-title { font-size: 1rem; }
+            .code-block pre { font-size: 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-inner">
+            <a href="#" class="logo">
+                <div class="logo-icon">A</div>
+                <div class="logo-text">A유형 <span>가이드</span></div>
+            </a>
+        </div>
+        <div class="progress-bar" id="progressBar"></div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">🎓 웹디자인기능사 실기 100점 목표</div>
+            <h1 class="hero-title">A유형 <span class="highlight">완벽 가이드</span><br>글로버투어스</h1>
+            <p class="hero-subtitle">강사가 옆에서 설명하듯 <strong>237단계</strong>로 세세하게!<br>감점 요인 0개를 목표로 완벽하게 준비하세요</p>
+            <div class="hero-stats">
+                <div class="stat-item"><div class="stat-number">237</div><div class="stat-label">상세 단계</div></div>
+                <div class="stat-item"><div class="stat-number">3</div><div class="stat-label">파트 구성</div></div>
+                <div class="stat-item"><div class="stat-number">100</div><div class="stat-label">목표 점수</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- ==================== PART 1: HTML ==================== -->
+        <div class="part-header">
+            <div class="part-badge">📄 Part 1: HTML 기본 구조 만들기 (1~90단계)</div>
+        </div>
+
+        <!-- Section 1: 파일 생성 -->
+        <div class="section">
+            <div class="section-header" onclick="toggleSection(this)">
+                <div class="section-title">
+                    <span class="emoji">📁</span>
+                    파일 생성 및 기본 설정
+                    <span class="step-range">STEP 1-7</span>
+                </div>
+            </div>
+            <div class="section-content">
+                <div class="step">
+                    <span class="step-num">1</span>
+                    <span class="step-title">작업 폴더 생성</span>
+                    <div class="step-desc">
+                        <p>먼저 작업할 폴더를 만들어줍니다. 폴더 이름은 <span class="highlight-text">수험번호</span>로 지정합니다.</p>
+                        <div class="warning">⚠️ 폴더명에 한글이나 특수문자를 사용하면 안 됩니다!</div>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-num">2</span>
+                    <span class="step-title">하위 폴더 생성</span>
+                    <div class="step-desc">
+                        <p>폴더 안에 하위 폴더 3개를 만들어줍니다:</p>
+                        <ul>
+                            <li><code>images</code> - 이미지 파일 저장</li>
+                            <li><code>css</code> - CSS 스타일시트 저장</li>
+                            <li><code>js</code> - JavaScript 파일 저장</li>
+                        </ul>
+                        <div class="tip">💡 폴더명은 모두 <strong>소문자</strong>로 작성하세요!</div>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-num">3</span>
+                    <span class="step-title">HTML 파일 생성</span>
+                    <div class="step-desc">
+                        <p>에디터에서 <strong>파일 → 새 파일</strong>을 눌러서 새로운 HTML 파일을 엽니다.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-num">4</span>
+                    <span class="step-title">파일 저장</span>
+                    <div class="step-desc">
+                        <p>파일명은 반드시 <code>index.html</code>로, <span class="highlight-text">최상위 폴더(수험번호 폴더)</span>에 저장합니다.</p>
+                        <div class="warning">⚠️ <strong>감점 주의:</strong> index.html이 하위 폴더에 있으면 채점 시 페이지를 찾지 못해 큰 감점!</div>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-num">5</span>
+                    <span class="step-title">DOCTYPE 선언</span>
+                    <div class="step-desc">
+                        <p>맨 첫 줄에 HTML5 문서임을 선언합니다.</p>
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot html"></span>HTML</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>&lt;!DOCTYPE html&gt;</code></pre>
+                        </div>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-num">6</span>
+                    <span class="step-title">HTML 태그 작성</span>
+                    <div class="step-desc">
+                        <p><code>lang="ko"</code> 속성으로 한국어 문서임을 명시합니다.</p>
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot html"></span>HTML</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>&lt;html lang="ko"&gt;
+
+&lt;/html&gt;</code></pre>
+                        </div>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-num">7</span>
+                    <span class="step-title">HEAD와 BODY 추가</span>
+                    <div class="step-desc">
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot html"></span>HTML</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="ko"&gt;
+&lt;head&gt;
+
+&lt;/head&gt;
+&lt;body&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: HEAD 영역 -->
+        <div class="section">
+            <div class="section-header" onclick="toggleSection(this)">
+                <div class="section-title">
+                    <span class="emoji">📝</span>
+                    HEAD 영역 작성하기
+                    <span class="step-range">STEP 8-17</span>
+                </div>
+            </div>
+            <div class="section-content">
+                <div class="step">
+                    <span class="step-num">8</span>
+                    <span class="step-title">HEAD 태그의 역할</span>
+                    <div class="step-desc">
+                        <p><code>&lt;head&gt;</code> 태그는 문서의 메타 정보를 담는 영역입니다. 화면에 직접 보이지 않지만 중요한 정보를 담습니다.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-num">9</span>
+                    <span class="step-title">⭐ 문자 인코딩 설정 (필수!)</span>
+                    <div class="step-desc">
+                        <p>UTF-8 인코딩으로 한글이 깨지지 않도록 합니다.</p>
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot html"></span>HTML</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>&lt;meta charset="UTF-8"&gt;</code></pre>
+                        </div>
+                        <div class="warning">⚠️ <strong>🔥 필수!</strong> 이 태그가 없으면 한글이 깨지고 감점됩니다!</div>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-num">10</span>
+                    <span class="step-title">뷰포트 설정</span>
+                    <div class="step-desc">
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot html"></span>HTML</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</code></pre>
+                        </div>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-num">11</span>
+                    <span class="step-title">문서 제목 설정</span>
+                    <div class="step-desc">
+                        <p>시험지의 과제명을 그대로 입력합니다.</p>
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot html"></span>HTML</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>&lt;title&gt;글로버투어스&lt;/title&gt;</code></pre>
+                        </div>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-num">12</span>
+                    <span class="step-title">CSS 파일 연결</span>
+                    <div class="step-desc">
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot html"></span>HTML</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>&lt;link href="css/style.css" rel="stylesheet"&gt;</code></pre>
+                        </div>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-num">13</span>
+                    <span class="step-title">jQuery 라이브러리 연결</span>
+                    <div class="step-desc">
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot html"></span>HTML</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>&lt;script src="js/jquery-1.12.3.js"&gt;&lt;/script&gt;</code></pre>
+                        </div>
+                        <div class="tip">💡 시험장에서 제공하는 jQuery 파일명을 정확히 확인하세요!</div>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-num">14</span>
+                    <span class="step-title">JavaScript 파일 연결</span>
+                    <div class="step-desc">
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot html"></span>HTML</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>&lt;script src="js/script.js"&gt;&lt;/script&gt;</code></pre>
+                        </div>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-num">15</span>
+                    <span class="step-title">⭐ 스크립트 순서 중요!</span>
+                    <div class="step-desc">
+                        <p>jQuery가 반드시 script.js보다 <strong>위에</strong> 있어야 합니다!</p>
+                        <div class="warning">⚠️ 순서가 바뀌면 "$ is not defined" 에러 발생!</div>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-num">16-17</span>
+                    <span class="step-title">HEAD 완성 코드</span>
+                    <div class="step-desc">
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot html"></span>HTML - HEAD 완성</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="ko"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;글로버투어스&lt;/title&gt;
+    &lt;link href="css/style.css" rel="stylesheet"&gt;
+    &lt;script src="js/jquery-1.12.3.js"&gt;&lt;/script&gt;
+    &lt;script src="js/script.js"&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 3: BODY 구조 -->
+        <div class="section">
+            <div class="section-header" onclick="toggleSection(this)">
+                <div class="section-title">
+                    <span class="emoji">🏗️</span>
+                    BODY 구조 잡기
+                    <span class="step-range">STEP 18-28</span>
+                </div>
+            </div>
+            <div class="section-content">
+                <div class="step">
+                    <span class="step-num">18-19</span>
+                    <span class="step-title">WRAP과 INNER 컨테이너</span>
+                    <div class="step-desc">
+                        <p>wrap은 전체를, inner는 1200px 가운데 정렬 영역을 감쌉니다.</p>
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot html"></span>HTML</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>&lt;body&gt;
+    &lt;div class="wrap"&gt;
+        &lt;div class="inner"&gt;
+        
+        &lt;/div&gt;&lt;!--//inner--&gt;
+    &lt;/div&gt;&lt;!--//wrap--&gt;
+&lt;/body&gt;</code></pre>
+                        </div>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-num">20</span>
+                    <span class="step-title">A유형 레이아웃 구조</span>
+                    <div class="step-desc">
+                        <p>A유형은 <strong>4개 영역</strong>으로 구성됩니다:</p>
+                        <ul>
+                            <li><strong>Header (100px)</strong> - 로고 + 메뉴</li>
+                            <li><strong>Slide (300px)</strong> - 이미지 슬라이드 (세로 방향!)</li>
+                            <li><strong>Contents (200px)</strong> - 공지사항, 갤러리, 바로가기</li>
+                            <li><strong>Footer (100px)</strong> - 로고(grayscale), SNS, Copyright</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-num">21-27</span>
+                    <span class="step-title">4개 영역 + 팝업 구조</span>
+                    <div class="step-desc">
+                        <p>시맨틱 태그를 사용해서 각 영역을 만듭니다.</p>
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot html"></span>HTML</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>&lt;div class="wrap"&gt;
+    &lt;div class="inner"&gt;
+        &lt;header&gt;
+            &lt;!-- 로고, 메뉴 --&gt;
+        &lt;/header&gt;
+        
+        &lt;section class="slide"&gt;
+            &lt;h2 class="blind"&gt;슬라이드 배너&lt;/h2&gt;
+            &lt;!-- 이미지 슬라이드 --&gt;
+        &lt;/section&gt;
+        
+        &lt;main class="contents"&gt;
+            &lt;!-- 공지사항, 갤러리, 바로가기 --&gt;
+        &lt;/main&gt;
+        
+        &lt;footer&gt;
+            &lt;!-- 로고, SNS, Copyright --&gt;
+        &lt;/footer&gt;
+    &lt;/div&gt;&lt;!--//inner--&gt;
+    
+    &lt;div class="popup"&gt;
+        &lt;!-- 팝업 내용 --&gt;
+    &lt;/div&gt;
+&lt;/div&gt;&lt;!--//wrap--&gt;</code></pre>
+                        </div>
+                        <div class="warning">⚠️ <strong>W3C 권장:</strong> section 태그에는 제목(h2)이 필요! <code>&lt;h2 class="blind"&gt;</code>로 숨김 제목 추가</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 4: HEADER 작성 -->
+        <div class="section">
+            <div class="section-header" onclick="toggleSection(this)">
+                <div class="section-title">
+                    <span class="emoji">🎨</span>
+                    HEADER 영역 작성
+                    <span class="step-range">STEP 29-48</span>
+                </div>
+            </div>
+            <div class="section-content">
+                <div class="step">
+                    <span class="step-num">29-34</span>
+                    <span class="step-title">로고 영역</span>
+                    <div class="step-desc">
+                        <p>로고는 <code>&lt;h1&gt;</code> 태그 사용, 클릭 가능하게 <code>&lt;a&gt;</code>로 감쌉니다.</p>
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot html"></span>HTML</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>&lt;h1&gt;
+    &lt;a href="#"&gt;
+        &lt;img src="images/logo.png" alt="글로버투어스"&gt;
+    &lt;/a&gt;
+&lt;/h1&gt;</code></pre>
+                        </div>
+                        <div class="warning">⚠️ <strong>필수!</strong> img 태그에 <code>alt</code> 속성 없으면 감점!</div>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-num">35-48</span>
+                    <span class="step-title">메뉴 영역 (nav)</span>
+                    <div class="step-desc">
+                        <p>사이트맵을 보고 메인 메뉴와 서브 메뉴를 작성합니다. <strong>서브 메뉴는 해당 메인 메뉴의 li 안에!</strong></p>
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot html"></span>HTML - 전체 메뉴</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>&lt;nav&gt;
+    &lt;ul&gt;
+        &lt;li&gt;&lt;a href="#"&gt;홈&lt;/a&gt;
+            &lt;ul class="sub"&gt;
+                &lt;li&gt;&lt;a href="#"&gt;회사소개&lt;/a&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;a href="#"&gt;CEO인사말&lt;/a&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;a href="#"&gt;회사비전&lt;/a&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;a href="#"&gt;오시는길&lt;/a&gt;&lt;/li&gt;
+            &lt;/ul&gt;
+        &lt;/li&gt;
+        &lt;li&gt;&lt;a href="#"&gt;여행지&lt;/a&gt;
+            &lt;ul class="sub"&gt;
+                &lt;li&gt;&lt;a href="#"&gt;아시아&lt;/a&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;a href="#"&gt;유럽&lt;/a&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;a href="#"&gt;북미&lt;/a&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;a href="#"&gt;기타지역&lt;/a&gt;&lt;/li&gt;
+            &lt;/ul&gt;
+        &lt;/li&gt;
+        &lt;li&gt;&lt;a href="#"&gt;투어&lt;/a&gt;
+            &lt;ul class="sub"&gt;
+                &lt;li&gt;&lt;a href="#"&gt;패키지 투어&lt;/a&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;a href="#"&gt;맞춤형 투어&lt;/a&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;a href="#"&gt;테마 투어&lt;/a&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;a href="#"&gt;당일치기&lt;/a&gt;&lt;/li&gt;
+            &lt;/ul&gt;
+        &lt;/li&gt;
+        &lt;li&gt;&lt;a href="#"&gt;커뮤니티&lt;/a&gt;
+            &lt;ul class="sub"&gt;
+                &lt;li&gt;&lt;a href="#"&gt;이용후기&lt;/a&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;a href="#"&gt;갤러리&lt;/a&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;a href="#"&gt;문의하기&lt;/a&gt;&lt;/li&gt;
+            &lt;/ul&gt;
+        &lt;/li&gt;
+    &lt;/ul&gt;
+&lt;/nav&gt;</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 5: SLIDE 작성 -->
+        <div class="section">
+            <div class="section-header" onclick="toggleSection(this)">
+                <div class="section-title">
+                    <span class="emoji">🖼️</span>
+                    SLIDE 영역 작성
+                    <span class="step-range">STEP 49-57</span>
+                </div>
+            </div>
+            <div class="section-content">
+                <div class="step">
+                    <span class="step-num">49</span>
+                    <span class="step-title">⭐ A유형 슬라이드 = 세로 방향!</span>
+                    <div class="step-desc">
+                        <p>A유형은 <strong>세로 방향(위→아래)</strong>으로 이동합니다. CSS에서 <code>marginTop</code> 또는 <code>translateY</code> 사용!</p>
+                        <div class="tip">💡 B유형은 가로(marginLeft), A유형은 세로(marginTop)!</div>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-num">50-57</span>
+                    <span class="step-title">SLIDE 완성 코드</span>
+                    <div class="step-desc">
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot html"></span>HTML - SLIDE</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>&lt;section class="slide"&gt;
+    &lt;h2 class="blind"&gt;슬라이드 배너&lt;/h2&gt;
+    &lt;ul&gt;
+        &lt;li class="s1"&gt;
+            &lt;a href="#"&gt;
+                &lt;h2&gt;&lt;span&gt;글로버투어스&lt;/span&gt; 슬라이드1&lt;/h2&gt;
+            &lt;/a&gt;
+        &lt;/li&gt;
+        &lt;li class="s2"&gt;
+            &lt;a href="#"&gt;
+                &lt;h2&gt;&lt;span&gt;글로버투어스&lt;/span&gt; 슬라이드2&lt;/h2&gt;
+            &lt;/a&gt;
+        &lt;/li&gt;
+        &lt;li class="s3"&gt;
+            &lt;a href="#"&gt;
+                &lt;h2&gt;&lt;span&gt;글로버투어스&lt;/span&gt; 슬라이드3&lt;/h2&gt;
+            &lt;/a&gt;
+        &lt;/li&gt;
+    &lt;/ul&gt;
+&lt;/section&gt;</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 6: CONTENTS 작성 -->
+        <div class="section">
+            <div class="section-header" onclick="toggleSection(this)">
+                <div class="section-title">
+                    <span class="emoji">📋</span>
+                    CONTENTS 영역 작성
+                    <span class="step-range">STEP 58-75</span>
+                </div>
+            </div>
+            <div class="section-content">
+                <div class="step">
+                    <span class="step-num">58-59</span>
+                    <span class="step-title">CONTENTS 구조</span>
+                    <div class="step-desc">
+                        <p>공지사항, 갤러리, 바로가기 3개 영역을 <code>&lt;article&gt;</code>로 구분합니다.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-num">60-65</span>
+                    <span class="step-title">공지사항 영역</span>
+                    <div class="step-desc">
+                        <p><span class="highlight-text">첫 번째 항목</span>에 <code>class="pop"</code>을 추가해서 팝업 열기용으로 사용합니다.</p>
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot html"></span>HTML - 공지사항</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>&lt;article class="notice"&gt;
+    &lt;h2&gt;공지사항&lt;/h2&gt;
+    &lt;ul&gt;
+        &lt;li&gt;
+            &lt;a href="#" class="pop"&gt;
+                &lt;p&gt;글로버투어스 공지사항1&lt;/p&gt;
+                &lt;span class="date"&gt;2025.05.25&lt;/span&gt;
+            &lt;/a&gt;
+        &lt;/li&gt;
+        &lt;li&gt;
+            &lt;a href="#"&gt;
+                &lt;p&gt;글로버투어스 공지사항2&lt;/p&gt;
+                &lt;span class="date"&gt;2025.05.25&lt;/span&gt;
+            &lt;/a&gt;
+        &lt;/li&gt;
+        &lt;li&gt;
+            &lt;a href="#"&gt;
+                &lt;p&gt;글로버투어스 공지사항3&lt;/p&gt;
+                &lt;span class="date"&gt;2025.05.25&lt;/span&gt;
+            &lt;/a&gt;
+        &lt;/li&gt;
+        &lt;li&gt;
+            &lt;a href="#"&gt;
+                &lt;p&gt;글로버투어스 공지사항4&lt;/p&gt;
+                &lt;span class="date"&gt;2025.05.25&lt;/span&gt;
+            &lt;/a&gt;
+        &lt;/li&gt;
+    &lt;/ul&gt;
+&lt;/article&gt;</code></pre>
+                        </div>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-num">66-70</span>
+                    <span class="step-title">갤러리 영역</span>
+                    <div class="step-desc">
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot html"></span>HTML - 갤러리</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>&lt;article class="gall"&gt;
+    &lt;h2&gt;갤러리&lt;/h2&gt;
+    &lt;ul&gt;
+        &lt;li&gt;&lt;a href="#"&gt;&lt;img src="images/g1.jpg" alt="갤러리1"&gt;&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;a href="#"&gt;&lt;img src="images/g2.jpg" alt="갤러리2"&gt;&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;a href="#"&gt;&lt;img src="images/g3.jpg" alt="갤러리3"&gt;&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+&lt;/article&gt;</code></pre>
+                        </div>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-num">71-75</span>
+                    <span class="step-title">바로가기 영역</span>
+                    <div class="step-desc">
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot html"></span>HTML - 바로가기</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>&lt;article class="go"&gt;
+    &lt;h2&gt;바로가기&lt;/h2&gt;
+    &lt;ul&gt;
+        &lt;li&gt;
+            &lt;a href="#"&gt;
+                &lt;p&gt;&lt;img src="images/icon01.png" alt="바로가기1"&gt;&lt;/p&gt;
+                &lt;span&gt;바로가기1&lt;/span&gt;
+            &lt;/a&gt;
+        &lt;/li&gt;
+        &lt;li&gt;
+            &lt;a href="#"&gt;
+                &lt;p&gt;&lt;img src="images/icon02.png" alt="바로가기2"&gt;&lt;/p&gt;
+                &lt;span&gt;바로가기2&lt;/span&gt;
+            &lt;/a&gt;
+        &lt;/li&gt;
+        &lt;li&gt;
+            &lt;a href="#"&gt;
+                &lt;p&gt;&lt;img src="images/icon03.png" alt="바로가기3"&gt;&lt;/p&gt;
+                &lt;span&gt;바로가기3&lt;/span&gt;
+            &lt;/a&gt;
+        &lt;/li&gt;
+    &lt;/ul&gt;
+&lt;/article&gt;</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 7: FOOTER 작성 -->
+        <div class="section">
+            <div class="section-header" onclick="toggleSection(this)">
+                <div class="section-title">
+                    <span class="emoji">🦶</span>
+                    FOOTER 영역 작성
+                    <span class="step-range">STEP 76-82</span>
+                </div>
+            </div>
+            <div class="section-content">
+                <div class="step">
+                    <span class="step-num">76-82</span>
+                    <span class="step-title">FOOTER 완성 코드</span>
+                    <div class="step-desc">
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot html"></span>HTML - FOOTER</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>&lt;footer&gt;
+    &lt;p class="flogo"&gt;
+        &lt;img src="images/flogo.png" alt="글로버투어스"&gt;
+    &lt;/p&gt;
+    &lt;ul class="fsns"&gt;
+        &lt;li&gt;&lt;a href="#"&gt;&lt;img src="images/sns1.png" alt="sns1"&gt;&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;a href="#"&gt;&lt;img src="images/sns2.png" alt="sns2"&gt;&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;a href="#"&gt;&lt;img src="images/sns3.png" alt="sns3"&gt;&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+    &lt;p class="fcopy"&gt;
+        COPYRIGHT &amp;copy; by WEB DESIGN. ALL RIGHTS RESERVED.
+    &lt;/p&gt;
+&lt;/footer&gt;</code></pre>
+                        </div>
+                        <div class="tip">💡 <code>&amp;copy;</code>는 © 기호입니다. Footer 폴더의 텍스트 파일 내용을 사용하세요.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 8: 팝업 작성 -->
+        <div class="section">
+            <div class="section-header" onclick="toggleSection(this)">
+                <div class="section-title">
+                    <span class="emoji">🎪</span>
+                    팝업 영역 작성
+                    <span class="step-range">STEP 83-90</span>
+                </div>
+            </div>
+            <div class="section-content">
+                <div class="step">
+                    <span class="step-num">83-90</span>
+                    <span class="step-title">팝업 완성 코드</span>
+                    <div class="step-desc">
+                        <p>A유형은 <strong>레이어 팝업</strong>입니다. 닫기 버튼으로만 닫힙니다.</p>
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot html"></span>HTML - 팝업</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>&lt;div class="popup"&gt;
+    &lt;h2&gt;글로버투어스 공지사항&lt;/h2&gt;
+    &lt;p class="img"&gt;
+        &lt;img src="images/pop.jpg" alt="팝업 이미지"&gt;
+    &lt;/p&gt;
+    &lt;p class="text"&gt;
+        글로버투어스 공지사항&lt;br&gt;
+        팝업창 내용입니다.&lt;br&gt;
+        &lt;strong&gt;강조하고 싶은 부분&lt;/strong&gt;
+    &lt;/p&gt;
+    &lt;p class="close"&gt;
+        &lt;button type="button"&gt;닫기&lt;/button&gt;
+    &lt;/p&gt;
+&lt;/div&gt;</code></pre>
+                        </div>
+                        <div class="tip">💡 button에 <code>type="button"</code> 추가 권장!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== PART 2: CSS ==================== -->
+        <div class="part-header">
+            <div class="part-badge">🎨 Part 2: CSS 스타일 작성하기 (91~201단계)</div>
+        </div>
+
+        <!-- Section 9: CSS 리셋 -->
+        <div class="section">
+            <div class="section-header" onclick="toggleSection(this)">
+                <div class="section-title">
+                    <span class="emoji">🔄</span>
+                    CSS 리셋 및 기본 설정
+                    <span class="step-range">STEP 91-109</span>
+                </div>
+            </div>
+            <div class="section-content">
+                <div class="step">
+                    <span class="step-num">91-92</span>
+                    <span class="step-title">⭐ CSS 파일 생성 + 인코딩 (필수!)</span>
+                    <div class="step-desc">
+                        <p>css 폴더에 <code>style.css</code> 파일을 만들고, 첫 줄에 인코딩 선언!</p>
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot css"></span>CSS</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>@charset "utf-8";</code></pre>
+                        </div>
+                        <div class="warning">⚠️ <strong>필수!</strong> 없으면 한글 깨지고 감점!</div>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-num">93-109</span>
+                    <span class="step-title">CSS 리셋 + blind 클래스</span>
+                    <div class="step-desc">
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot css"></span>CSS - 리셋</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>@charset "utf-8";
+
+/* 기본 리셋 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+li { list-style: none; }
+a { text-decoration: none; color: inherit; }
+img { vertical-align: top; max-width: 100%; }
+button { cursor: pointer; }
+
+body {
+    background: #fff;
+    color: #333;
+}
+
+/* 숨김 텍스트 (접근성) */
+.blind {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+}</code></pre>
+                        </div>
+                        <div class="tip">💡 <code>box-sizing: border-box</code>로 padding이 width 안에 포함되어 계산이 쉬워집니다!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 10: 레이아웃 CSS -->
+        <div class="section">
+            <div class="section-header" onclick="toggleSection(this)">
+                <div class="section-title">
+                    <span class="emoji">📐</span>
+                    레이아웃 CSS
+                    <span class="step-range">STEP 110-114</span>
+                </div>
+            </div>
+            <div class="section-content">
+                <div class="step">
+                    <span class="step-num">110-114</span>
+                    <span class="step-title">전체 레이아웃</span>
+                    <div class="step-desc">
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot css"></span>CSS</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>.wrap {
+    position: relative;
+}
+
+.inner {
+    width: 1200px;
+    margin: auto;
+}</code></pre>
+                        </div>
+                        <div class="tip">💡 <code>margin: auto</code>로 가운데 정렬! <code>position: relative</code>는 팝업 배치용</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 11: HEADER CSS -->
+        <div class="section">
+            <div class="section-header" onclick="toggleSection(this)">
+                <div class="section-title">
+                    <span class="emoji">🎯</span>
+                    HEADER CSS
+                    <span class="step-range">STEP 115-133</span>
+                </div>
+            </div>
+            <div class="section-content">
+                <div class="step">
+                    <span class="step-num">115-133</span>
+                    <span class="step-title">HEADER + 메뉴 스타일</span>
+                    <div class="step-desc">
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot css"></span>CSS - HEADER</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>header {
+    position: relative;
+    height: 100px;
+    background: #fff;
+    padding-top: 35px;
+    padding-left: 10px;
+}
+
+nav {
+    position: absolute;
+    top: 40px;
+    right: 10px;
+    z-index: 10;
+}
+
+nav > ul {
+    display: flex;
+}
+
+nav > ul > li > a {
+    display: block;
+    width: 120px;
+    text-align: center;
+    font-weight: bold;
+    padding: 10px;
+    background: #3d155f; /* 주조색 */
+    color: #fff;
+}
+
+nav > ul > li:hover > a {
+    background: #f96167; /* 보조색 */
+}
+
+.sub {
+    display: none;
+}
+
+.sub li a {
+    display: block;
+    background: #fff;
+    padding: 5px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.sub li a:hover {
+    background: #3d155f;
+    color: #fff;
+}</code></pre>
+                        </div>
+                        <div class="tip">💡 <code>z-index: 10</code>으로 메뉴가 슬라이드 위에 표시되게!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 12: SLIDE CSS -->
+        <div class="section">
+            <div class="section-header" onclick="toggleSection(this)">
+                <div class="section-title">
+                    <span class="emoji">🖼️</span>
+                    SLIDE CSS (세로 방향!)
+                    <span class="step-range">STEP 134-150</span>
+                </div>
+            </div>
+            <div class="section-content">
+                <div class="step">
+                    <span class="step-num">134-150</span>
+                    <span class="step-title">SLIDE 스타일</span>
+                    <div class="step-desc">
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot css"></span>CSS - SLIDE</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>.slide {
+    height: 300px;
+    overflow: hidden;
+}
+
+.slide ul {
+    /* 세로 슬라이드: 높이 3배 */
+    height: 900px;
+}
+
+.slide ul li {
+    position: relative;
+    width: 1200px;
+    height: 300px;
+}
+
+.slide ul li a {
+    display: block;
+    height: 100%;
+}
+
+/* 배경 이미지 */
+.slide ul li.s1 { background: url(../images/s1.jpg) no-repeat center/cover; }
+.slide ul li.s2 { background: url(../images/s2.jpg) no-repeat center/cover; }
+.slide ul li.s3 { background: url(../images/s3.jpg) no-repeat center/cover; }
+
+/* 슬라이드 텍스트 */
+.slide ul li h2 {
+    background: rgba(61, 21, 95, 0.7);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 20px;
+    border-radius: 50px;
+    font-size: 28px;
+    color: #fff;
+}
+
+.slide ul li h2 span {
+    color: #f96167;
+}</code></pre>
+                        </div>
+                        <div class="warning">⚠️ A유형 = 세로 슬라이드! <code>height: 900px</code> (300px × 3장)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 13: CONTENTS CSS -->
+        <div class="section">
+            <div class="section-header" onclick="toggleSection(this)">
+                <div class="section-title">
+                    <span class="emoji">📋</span>
+                    CONTENTS CSS
+                    <span class="step-range">STEP 151-175</span>
+                </div>
+            </div>
+            <div class="section-content">
+                <div class="step">
+                    <span class="step-num">151-175</span>
+                    <span class="step-title">CONTENTS 전체 스타일</span>
+                    <div class="step-desc">
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot css"></span>CSS - CONTENTS</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>.contents {
+    height: 200px;
+    display: flex;
+}
+
+.contents article {
+    width: 400px;
+}
+
+/* 공지사항 */
+.contents .notice { padding: 10px; }
+
+.notice h2 {
+    background: #3d155f;
+    color: #fff;
+    border-radius: 10px 10px 0 0;
+    width: 120px;
+    text-align: center;
+    padding: 5px 0;
+    font-size: 20px;
+}
+
+.notice ul {
+    background: #3d155f;
+    padding: 5px 15px;
+}
+
+.notice ul li {
+    border-bottom: 1px dashed #fff;
+}
+.notice ul li:last-child { border-bottom: none; }
+
+.notice ul li a {
+    display: block;
+    padding: 5px 0;
+    position: relative;
+    color: #fff;
+}
+
+.notice ul li p {
+    width: 260px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.notice ul li span {
+    position: absolute;
+    right: 0;
+    top: 5px;
+}
+
+/* 갤러리 */
+.contents .gall { padding: 10px; }
+
+.gall h2 {
+    background: #f96167;
+    color: #fff;
+    border-radius: 10px 10px 0 0;
+    width: 120px;
+    text-align: center;
+    padding: 5px 0;
+    font-size: 20px;
+}
+
+.gall ul {
+    display: flex;
+    background: #f96167;
+    padding: 10px;
+    gap: 10px;
+}
+
+.gall ul li img {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+}
+
+.gall ul li:hover { opacity: 0.7; }
+
+/* 바로가기 */
+.contents .go {
+    background: #eee;
+    padding: 10px;
+}
+
+.go h2 {
+    color: #3d155f;
+    margin-bottom: 20px;
+}
+
+.go ul {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+}
+
+.go ul li { text-align: center; }
+.go ul li a { display: block; }
+
+.go ul li p {
+    width: 80px;
+    height: 80px;
+    background: #3d155f;
+    padding-top: 20px;
+    border-radius: 20px;
+    margin-bottom: 5px;
+}
+
+.go ul li span { font-weight: bold; }</code></pre>
+                        </div>
+                        <div class="tip">💡 <code>text-overflow: ellipsis</code>로 텍스트 말줄임! (white-space + overflow 함께 사용)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 14: FOOTER CSS -->
+        <div class="section">
+            <div class="section-header" onclick="toggleSection(this)">
+                <div class="section-title">
+                    <span class="emoji">🦶</span>
+                    FOOTER CSS
+                    <span class="step-range">STEP 176-192</span>
+                </div>
+            </div>
+            <div class="section-content">
+                <div class="step">
+                    <span class="step-num">176-192</span>
+                    <span class="step-title">FOOTER 스타일 + ⭐ grayscale 필수!</span>
+                    <div class="step-desc">
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot css"></span>CSS - FOOTER</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>footer {
+    position: relative;
+    height: 100px;
+    background: #666;
+    color: #fff;
+    padding-left: 20px;
+    display: flex;
+    gap: 30px;
+    align-items: center;
+}
+
+/* ⭐ 푸터 로고 무채색 (필수!) */
+.flogo img {
+    filter: grayscale(100%);
+}
+
+.fsns {
+    position: absolute;
+    display: flex;
+    gap: 10px;
+    top: 30px;
+    right: 30px;
+}
+
+.fsns li a {
+    display: block;
+    width: 30px;
+    height: 30px;
+    background: #fff;
+    border-radius: 50%;
+    text-align: center;
+    padding-top: 10px;
+}
+
+/* SNS 각각 다른 배경색 */
+.fsns li:nth-child(1) a { background: #3f5b9a; }
+.fsns li:nth-child(2) a { background: #47b749; }
+.fsns li:nth-child(3) a { background: red; }</code></pre>
+                        </div>
+                        <div class="warning">⚠️ <strong>🔥 필수!</strong> <code>filter: grayscale(100%)</code> 없으면 감점!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 15: 팝업 CSS -->
+        <div class="section">
+            <div class="section-header" onclick="toggleSection(this)">
+                <div class="section-title">
+                    <span class="emoji">🎪</span>
+                    팝업 CSS
+                    <span class="step-range">STEP 193-201</span>
+                </div>
+            </div>
+            <div class="section-content">
+                <div class="step">
+                    <span class="step-num">193-201</span>
+                    <span class="step-title">팝업 스타일</span>
+                    <div class="step-desc">
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot css"></span>CSS - 팝업</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>.popup {
+    position: absolute;
+    width: 500px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #fff;
+    text-align: center;
+    padding: 20px;
+    border: 2px solid #f96167;
+    border-radius: 20px;
+    z-index: 9999;
+    display: none; /* 기본 숨김 */
+}
+
+.popup h2 {
+    color: #f96167;
+    margin-bottom: 20px;
+}
+
+.popup .text { margin: 20px 0; }
+.popup .close { text-align: right; }
+
+.popup .close button {
+    background: #f96167;
+    border: 0;
+    padding: 10px;
+    color: #fff;
+}
+
+.popup .close button:hover {
+    background: #3d155f;
+}</code></pre>
+                        </div>
+                        <div class="tip">💡 <code>transform: translate(-50%, -50%)</code>로 정중앙 배치!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== PART 3: JavaScript ==================== -->
+        <div class="part-header">
+            <div class="part-badge">⚡ Part 3: JavaScript 작성하기 (202~237단계)</div>
+        </div>
+
+        <!-- Section 16: JS 기본 -->
+        <div class="section">
+            <div class="section-header" onclick="toggleSection(this)">
+                <div class="section-title">
+                    <span class="emoji">⚙️</span>
+                    JavaScript 기본 설정
+                    <span class="step-range">STEP 202-204</span>
+                </div>
+            </div>
+            <div class="section-content">
+                <div class="step">
+                    <span class="step-num">202-204</span>
+                    <span class="step-title">JS 파일 생성 + jQuery 준비</span>
+                    <div class="step-desc">
+                        <p>js 폴더에 <code>script.js</code> 파일을 만들고 jQuery 준비 코드를 작성합니다.</p>
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot js"></span>JavaScript</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>$(function(){
+    // 여기에 코드 작성
+});</code></pre>
+                        </div>
+                        <div class="tip">💡 <code>$(function(){ })</code>은 <code>$(document).ready()</code>의 축약형!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 17: 메뉴 기능 -->
+        <div class="section">
+            <div class="section-header" onclick="toggleSection(this)">
+                <div class="section-title">
+                    <span class="emoji">📋</span>
+                    메뉴 드롭다운 기능
+                    <span class="step-range">STEP 205-214</span>
+                </div>
+            </div>
+            <div class="section-content">
+                <div class="step">
+                    <span class="step-num">205-214</span>
+                    <span class="step-title">메뉴 hover 시 서브메뉴 표시</span>
+                    <div class="step-desc">
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot js"></span>JavaScript - 메뉴</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>// 메뉴 드롭다운
+$("nav > ul > li").mouseenter(function(){
+    $(this).children(".sub").stop().slideDown();
+});
+
+$("nav > ul > li").mouseleave(function(){
+    $(".sub").stop().slideUp();
+});</code></pre>
+                        </div>
+                        <div class="tip">💡 <code>.stop()</code>으로 애니메이션 꼬임 방지!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 18: 슬라이드 기능 -->
+        <div class="section">
+            <div class="section-header" onclick="toggleSection(this)">
+                <div class="section-title">
+                    <span class="emoji">🖼️</span>
+                    슬라이드 기능 (세로 방향!)
+                    <span class="step-range">STEP 215-222</span>
+                </div>
+            </div>
+            <div class="section-content">
+                <div class="step">
+                    <span class="step-num">215-222</span>
+                    <span class="step-title">⭐ A유형 = marginTop 사용!</span>
+                    <div class="step-desc">
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot js"></span>JavaScript - 슬라이드</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>// 슬라이드 (A유형: 세로 방향)
+let i = 0;
+
+function slide(){
+    if(i < 2){
+        i++;
+    } else {
+        i = 0;
+    }
+    $(".slide ul").animate({marginTop: -300 * i}, 1000);
+}
+
+setInterval(slide, 3000);</code></pre>
+                        </div>
+                        <div class="warning">⚠️ <strong>A유형 = marginTop!</strong> (세로)<br>B유형 = marginLeft (가로)</div>
+                        <div class="tip">💡 <code>setInterval(함수, 시간)</code>으로 3초(3000ms)마다 반복 실행</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 19: 팝업 기능 -->
+        <div class="section">
+            <div class="section-header" onclick="toggleSection(this)">
+                <div class="section-title">
+                    <span class="emoji">🎪</span>
+                    팝업 기능
+                    <span class="step-range">STEP 223-228</span>
+                </div>
+            </div>
+            <div class="section-content">
+                <div class="step">
+                    <span class="step-num">223-228</span>
+                    <span class="step-title">팝업 열기/닫기</span>
+                    <div class="step-desc">
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot js"></span>JavaScript - 팝업</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>// 팝업 열기 (공지사항 첫 번째 클릭 시)
+$(".pop").click(function(){
+    $(".popup").show();
+});
+
+// 팝업 닫기
+$(".close button").click(function(){
+    $(".popup").hide();
+});</code></pre>
+                        </div>
+                        <div class="tip">💡 A유형 = 레이어 팝업 (닫기 버튼으로만 닫힘)<br>B유형 = 모달 (배경 클릭 시도 닫힘)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 20: 전체 JS 코드 -->
+        <div class="section">
+            <div class="section-header" onclick="toggleSection(this)">
+                <div class="section-title">
+                    <span class="emoji">📦</span>
+                    JavaScript 전체 코드
+                    <span class="step-range">완성본</span>
+                </div>
+            </div>
+            <div class="section-content">
+                <div class="step">
+                    <span class="step-num">전체</span>
+                    <span class="step-title">script.js 완성 코드</span>
+                    <div class="step-desc">
+                        <div class="code-block">
+                            <div class="code-header"><div class="code-lang"><span class="dot js"></span>JavaScript - 전체</div><button class="copy-btn" onclick="copyCode(this)">복사</button></div>
+                            <pre><code>$(function(){
+    // ===== 메뉴 드롭다운 =====
+    $("nav > ul > li").mouseenter(function(){
+        $(this).children(".sub").stop().slideDown();
+    });
+    $("nav > ul > li").mouseleave(function(){
+        $(".sub").stop().slideUp();
+    });
+
+    // ===== 슬라이드 (A유형: 세로) =====
+    let i = 0;
+    function slide(){
+        if(i < 2){
+            i++;
+        } else {
+            i = 0;
+        }
+        $(".slide ul").animate({marginTop: -300 * i}, 1000);
+    }
+    setInterval(slide, 3000);
+
+    // ===== 팝업 =====
+    $(".pop").click(function(){
+        $(".popup").show();
+    });
+    $(".close button").click(function(){
+        $(".popup").hide();
+    });
+});</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 21: 최종 점검 -->
+        <div class="section">
+            <div class="section-header" onclick="toggleSection(this)">
+                <div class="section-title">
+                    <span class="emoji">✅</span>
+                    최종 점검
+                    <span class="step-range">STEP 229-237</span>
+                </div>
+            </div>
+            <div class="section-content">
+                <div class="step">
+                    <span class="step-num">229-237</span>
+                    <span class="step-title">제출 전 필수 확인 사항</span>
+                    <div class="step-desc">
+                        <ul>
+                            <li><strong>229:</strong> 브라우저에서 index.html 열어서 확인</li>
+                            <li><strong>230:</strong> 레이아웃이 와이어프레임대로 배치되었는지</li>
+                            <li><strong>231:</strong> 메뉴 hover 시 서브메뉴 slideDown 작동</li>
+                            <li><strong>232:</strong> 슬라이드 3초마다 <strong>세로 방향</strong> 자동 전환</li>
+                            <li><strong>233:</strong> 공지사항 첫 번째 클릭 시 팝업 열림</li>
+                            <li><strong>234:</strong> 팝업 닫기 버튼 작동</li>
+                            <li><strong>235:</strong> 푸터 로고 <strong>흑백(grayscale)</strong> 확인</li>
+                            <li><strong>236:</strong> F12 개발자도구 Console에 <strong>에러 없음</strong> 확인</li>
+                            <li><strong>237:</strong> 모든 이미지에 <strong>alt 속성</strong> 확인</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 체크리스트 ==================== -->
+        <div class="checklist" id="checklist">
+            <h3>🔥 감점 방지 체크리스트</h3>
+            <div class="checklist-item" onclick="toggleCheck(this)">
+                <div class="checkbox"></div>
+                <span class="checklist-text">HTML에 <code>&lt;meta charset="UTF-8"&gt;</code> 있음</span>
+            </div>
+            <div class="checklist-item" onclick="toggleCheck(this)">
+                <div class="checkbox"></div>
+                <span class="checklist-text">CSS에 <code>@charset "utf-8";</code> 있음</span>
+            </div>
+            <div class="checklist-item" onclick="toggleCheck(this)">
+                <div class="checkbox"></div>
+                <span class="checklist-text">모든 <code>&lt;img&gt;</code> 태그에 <code>alt</code> 속성 있음</span>
+            </div>
+            <div class="checklist-item" onclick="toggleCheck(this)">
+                <div class="checkbox"></div>
+                <span class="checklist-text">푸터 로고에 <code>filter: grayscale(100%)</code> 적용</span>
+            </div>
+            <div class="checklist-item" onclick="toggleCheck(this)">
+                <div class="checkbox"></div>
+                <span class="checklist-text">section 태그에 숨김 제목 <code>&lt;h2 class="blind"&gt;</code> 있음</span>
+            </div>
+            <div class="checklist-item" onclick="toggleCheck(this)">
+                <div class="checkbox"></div>
+                <span class="checklist-text">jQuery가 script.js보다 먼저 로드됨</span>
+            </div>
+            <div class="checklist-item" onclick="toggleCheck(this)">
+                <div class="checkbox"></div>
+                <span class="checklist-text">메뉴 hover 시 서브메뉴 slideDown 작동</span>
+            </div>
+            <div class="checklist-item" onclick="toggleCheck(this)">
+                <div class="checkbox"></div>
+                <span class="checklist-text">슬라이드 3초마다 <strong>세로 방향</strong> 자동 전환 (marginTop)</span>
+            </div>
+            <div class="checklist-item" onclick="toggleCheck(this)">
+                <div class="checkbox"></div>
+                <span class="checklist-text">공지사항 첫 번째 클릭 시 팝업 열림</span>
+            </div>
+            <div class="checklist-item" onclick="toggleCheck(this)">
+                <div class="checkbox"></div>
+                <span class="checklist-text">팝업 닫기 버튼 작동</span>
+            </div>
+            <div class="checklist-item" onclick="toggleCheck(this)">
+                <div class="checkbox"></div>
+                <span class="checklist-text">F12 Console에 에러 없음</span>
+            </div>
+            <div class="checklist-item" onclick="toggleCheck(this)">
+                <div class="checkbox"></div>
+                <span class="checklist-text">index.html이 최상위 폴더에 있음</span>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-emoji">🎉</div>
+        <h3 class="footer-title">이번엔 꼭 100점 맞자!</h3>
+        <p class="footer-text">237단계 모두 완료! A유형 완벽 마스터!<br>화이팅! 💪🔥</p>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>
+        hljs.highlightAll();
+
+        // Progress bar
+        window.addEventListener('scroll', () => {
+            const scrolled = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+            document.getElementById('progressBar').style.width = scrolled + '%';
+        });
+
+        // Toggle section
+        function toggleSection(header) {
+            header.classList.toggle('active');
+            header.nextElementSibling.classList.toggle('active');
+        }
+
+        // Copy code
+        function copyCode(btn) {
+            const code = btn.closest('.code-block').querySelector('code').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                btn.textContent = '복사됨!';
+                setTimeout(() => btn.textContent = '복사', 2000);
+            });
+        }
+
+        // Toggle checklist
+        function toggleCheck(item) {
+            const checkbox = item.querySelector('.checkbox');
+            const text = item.querySelector('.checklist-text');
+            checkbox.classList.toggle('checked');
+            text.classList.toggle('checked');
+        }
+    </script>
+</body>
+</html>
